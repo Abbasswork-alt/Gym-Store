@@ -1,0 +1,142 @@
+﻿@page "/ManageCourses"
+@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@inject CourseService CourseService
+@inject NavigationManager NavigationManager
+@inject InstructorService InstructorService
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 font-size-18">Manage Courses</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Admin</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Courses</a>
+                    </li>
+                    <li class="breadcrumb-item active">Manage Courses</li>
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+
+                <h4 class="card-title">Courses</h4>
+                <p class="card-title-desc">Below is a list of all courses in the system.</p>
+
+                <MudButton Size="@Size.Small" Variant="@Variant.Filled" Color="@Color.Primary"
+                           @onclick="@(x=>AddNewCourse())">Add New Course</MudButton>
+
+                <MudDataGrid T="CourseUser" MultiSelection="false" Items="@Courses" SortMode="SortMode.Multiple" Filterable="true" 
+                             QuickFilter="@_quickFilter">
+                    <ToolBarContent>
+                        <MudText Typo="Typo.h6">Courses</MudText>
+                        <MudSpacer/>
+                        <MudTextField @bind-Value="_searchString" Placeholder="Search" Adornment="Adornment.Start" Immediate="true"
+                                      AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0">
+                        </MudTextField>
+                    </ToolBarContent>
+                    <Columns>
+                        
+                        <PropertyColumn Property="@(x => x.Oid)" Title="Id" Filterable="false"/>
+                        <PropertyColumn Property="x => x.Title"/>
+                        <TemplateColumn Sortable="false" Filterable="false" Title="Instructor">
+                            <CellTemplate>
+                                    @if(Instructors != null){                       
+                                    @Instructors.FirstOrDefault(x=>x.Oid == context.Item.InstructorId)?.Name
+                                }
+                                else
+                                {
+                                                                    
+}
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <PropertyColumn Property="x => x.Description"/>
+                        <TemplateColumn CellClass=" justify-end" Sortable="false" Filterable="false">
+                            <CellTemplate>
+                                <MudStack Row>
+                                    <MudButton Size="@Size.Small" Variant="@Variant.Filled" Color="@Color.Primary"
+                                               @onclick="@(x=>ManageCourse(context.Item))">Manage</MudButton>
+                                    <MudButton Size="@Size.Small" Variant="@Variant.Filled" Color="@Color.Primary"
+                                               @onclick="@(x=>DeleteCourse(context.Item))">Delete</MudButton>
+                                </MudStack>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                    <PagerContent>
+                        <MudDataGridPager T="CourseUser"/>
+                    </PagerContent>
+                </MudDataGrid>
+
+            </div>
+        </div>
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+@code {
+
+    public List<CourseUser> Courses { get; set; } = new();
+    public Instructors[] Instructors { get; set; } = Array.Empty<Instructors>();
+    private string _searchString;
+
+    protected override async Task OnInitializedAsync()
+    {
+        //await CourseService.AddSampleCourse();
+        Courses = await CourseService.GetCourses();
+
+        Instructors = await InstructorService.GetAll();
+    }
+
+    private Func<CourseUser, bool> _quickFilter => x =>
+    {
+        if (string.IsNullOrWhiteSpace(_searchString))
+            return true;
+
+        if (x.Description.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (x.Title.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if ($"{x.Author} {x.Category}".Contains(_searchString))
+            return true;
+
+        return false;
+    };
+
+    private void ManageCourse(CourseUser course)
+    {
+        NavigationManager.NavigateTo($"/ManageCourse/{course.Oid}");
+    }
+
+    private async Task DeleteCourse(CourseUser course)
+    {
+        await CourseService.DeleteCourse(course.Oid);
+        Courses = new();
+        await InvokeAsync( StateHasChanged);
+
+        await OnInitializedAsync();
+        StateHasChanged();
+    }
+
+    private void AddNewCourse()
+    {
+        NavigationManager.NavigateTo($"/ManageCourse/-1");
+    }
+}

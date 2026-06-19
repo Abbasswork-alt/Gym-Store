@@ -1,0 +1,24 @@
+﻿@page "/CourseDetails/{CourseId:int}"
+@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@inject CourseService CourseService 
+
+@if (Course is not null)
+{
+    <video id="myVideo" width="100%" height="360" controls>
+        <source src="https://v3.cdnpk.net/videvo_files/video/free/video0458/large_preview/_import_60c1c2bf73c587.46619814.mp4" type="video/mp4">
+        @* <source src="@($"{GlobalSettings.ApiBaseUrl}api/video/{Course?.Oid}")" type="video/mp4"> *@
+        Your browser does not support the video tag.
+    </video>
+}
+
+@code {
+    [Parameter] public int CourseId { get; set; }
+    public CourseUser? Course { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Course = await CourseService.GetCourse(CourseId);
+    }
+
+}

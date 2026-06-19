@@ -1,0 +1,92 @@
+﻿@page "/mucsle"
+@using System.Net.Http.Headers;
+@using System.Text.Json
+@using System;
+@using Newtonsoft.Json.Linq;
+
+<div class="form-group">
+    <label for="gender">Select Body Part: </label>
+    <select id="gender" class="form-control" @bind="selectedBodyPart">
+        <option value="">Select a Body Part</option>
+        <option value="chest">Chest</option>
+        <option value="lats">Lats</option>
+        <option value="forearms">Forearms</option>
+        <option value="biceps">Biceps</option>
+        <option value="shoulders">Shoulders</option>
+        <option value="triceps">Triceps</option>
+    </select>
+</div>
+<button class="btn btn-primary" @onclick="Mucsle">Click Me</button>
+
+<div class="body-parts">
+    @foreach (var item in BodyParts)
+    {
+        <div class="body-part">
+            <span><b>Name:</b> @item.Name</span><br />
+            <span><b>Instructions:</b> @((MarkupString)item.Instructions)</span>
+            <br />
+            <span><b>Images:</b> </span>
+            <br />
+            <div class="images">
+                @foreach (var img in item.Images)
+                {
+                    <img src="@img" alt="@item.Name Image" class="body-part-image" />
+                  
+                }
+            </div>
+            <br />
+        </div>
+    }
+</div>
+
+
+@code {
+
+    string selectedBodyPart;
+    List<BodyPartInfo> BodyParts = new();
+
+    public class BodyPartInfo
+    {
+        public string Name { get; set; }
+        public string[] Images { get; set; } = Array.Empty<string>();
+        public string Instructions { get; set; }
+    }
+
+    protected async Task Mucsle()
+    {
+        BodyParts = new List<BodyPartInfo>();
+
+        var client = new HttpClient();
+        var request = new HttpRequestMessage
+            {
+                Method = HttpMethod.Get,
+                RequestUri = new Uri($"https://exercise-db-fitness-workout-gym.p.rapidapi.com/exercises/muscle/{selectedBodyPart}"),
+                Headers =
+    {
+        { "X-RapidAPI-Key", "38c621a057msh0ef85ab32812a42p1c9e53jsnba11dae1bdbe" },
+        { "X-RapidAPI-Host", "exercise-db-fitness-workout-gym.p.rapidapi.com" },
+    },
+            };
+        using (var response = await client.SendAsync(request))
+        {
+            response.EnsureSuccessStatusCode();
+            string body = await response.Content.ReadAsStringAsync();
+            var jArray = JArray.Parse(body);
+
+            foreach (var item in jArray.Take(10))
+            {
+                var record = new BodyPartInfo()
+                    {
+                        Name = item["name"].Value<string>(),
+                        Images = item["images"].Value<JArray>().Select(x => x.Value<string>()).ToArray(),
+                        Instructions = string.Join("<br />", item["instructions"].Value<JArray>().Select(x => x.Value<string>()).ToArray()),
+                    };
+                BodyParts.Add(record);
+            }
+        }
+
+    }
+
+}
+
+

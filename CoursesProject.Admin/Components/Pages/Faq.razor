@@ -1,0 +1,119 @@
+﻿@page "/ManageFaq/{FAQId:int}"
+@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@using DevExpress.Xpo
+@inject FaqService FaqService
+@inject UnitOfWork UnitOfWork
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 font-size-18">Manage FAQS</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Admin</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">fAQS</a>
+                    </li>
+                    <li class="breadcrumb-item active">Manage faq ''</li>
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+@if (Faqq is not null)
+{
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <h4 class="card-title">Edit Instructor  </h4>
+                    <p class="card-title-desc">Edit Instructor Details Below.</p>
+                    <EditForm Model="@Faqq" OnValidSubmit="OnValidSubmit">
+                        <DataAnnotationsValidator />
+                        <MudGrid>
+                            <MudItem xs="12" sm="12">
+                                <MudCard>
+                                    <MudCardContent>
+                                        <MudTextField Label="FAQ Question" HelperText="Question"
+                                                      @bind-Value="Faqq.question" For="@(() => Faqq.question)" />
+                                        <MudTextField Label="Last Name" Class="mt-3"
+                                                      @bind-Value="Faqq.asnsware" For="@(() => Faqq.asnsware)" />
+                                       
+
+
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto">Update</MudButton>
+                                    </MudCardActions>
+
+                                    <MudPaper Class="pa-4 mud-height-full">
+                                        @* <MudText Typo="Typo.subtitle2">Validation Summary</MudText> *@
+                                        @if (success)
+                                        {
+                                            <MudText Color="Color.Success">Success</MudText>
+                                        }
+                                        else
+                                        {
+                                            <MudText Color="@Color.Error">
+                                                <ValidationSummary />
+                                            </MudText>
+                                        }
+                                    </MudPaper>
+                                </MudCard>
+                            </MudItem>
+                            <MudItem xs="12" sm="5">
+
+                            </MudItem>
+
+                        </MudGrid>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+        <!-- end col -->
+    </div>
+}
+
+@code {
+    [Parameter] public int FaqID { get; set; }
+    bool success;
+    string[] errors = { };
+    MudForm form;
+    public FAQUser? Faqq { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (FaqID == -1)
+        {
+            Faqq = new FAQUser(UnitOfWork);
+
+        }
+        else
+        {
+            Faqq = await FaqService.Get(UnitOfWork, FaqID);
+
+        }
+        //await InstructorService.AddSampleInstructors();
+        // Instructor = await InstructorService.Get(UnitOfWork, InstructorId);
+
+    }
+
+    private void OnValidSubmit(EditContext context)
+    {
+        success = true;
+
+        Faqq.Save();
+        UnitOfWork.CommitChanges();
+        StateHasChanged();
+    }
+
+
+}

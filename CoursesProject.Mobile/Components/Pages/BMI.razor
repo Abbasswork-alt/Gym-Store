@@ -1,0 +1,150 @@
+﻿@page "/bmi"
+@using System.Net.Http
+@using System.Net.Http.Headers
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        margin: 0;
+        padding: 0;
+       /*  display: flex; */
+       /*  justify-content: center; */
+        align-items: center;
+        height: 100vh;
+    }
+
+    form {
+        background: #fff;
+        padding: 40px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 400px;
+    }
+
+    h3 {
+        margin-bottom: 20px;
+        text-align: center;
+        color: #333;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 5px;
+        color: #333;
+        font-weight: bold;
+    }
+
+    input[type="number"], select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 16px;
+        margin-bottom: 20px;
+        box-sizing: border-box;
+    }
+
+    button {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        font-size: 16px;
+        font-weight: bold;
+        text-align: center;
+        color: #fff;
+        background-color: #007bff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background-color 0.3s ease;
+    }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+    div {
+        margin-bottom: 20px;
+    }
+
+    h4 {
+        margin-top: 20px;
+        text-align: center;
+        color: #333;
+    }
+
+    p {
+        text-align: center;
+        color: #666;
+    }
+
+</style>
+<h3>BMI Calculator</h3>
+
+<form>
+    <h3>BMI Calculator</h3>
+
+    <div>
+        <label for="weight">Weight (kg): </label>
+        <input type="number" id="weight" @bind="weight" />
+    </div>
+    <div>
+        <label for="height">Height (m): </label>
+        <input type="number" step="0.1" id="height" @bind="height" />
+    </div>
+    <div>
+        <button type="button" @onclick="CalculateBMI">Calculate BMI</button>
+    </div>
+</form>
+
+@if (bmi != null)
+{
+    <div>
+        <h4>Your BMI is: @bmi</h4>
+        <p>@bmiMessage</p>
+    </div>
+}
+
+@code {
+    private double weight;
+    private double height;
+    private double? bmi;
+    private string bmiMessage;
+
+    private void CalculateBMI()
+    {
+        if (weight > 0 && height > 0)
+        {
+            bmi = weight / (height * height);
+            SetBMIMessage();
+        }
+        else
+        {
+            bmi = null;
+            bmiMessage = "Please enter valid values for weight and height.";
+        }
+    }
+
+    private void SetBMIMessage()
+    {
+        if (bmi < 18.5)
+        {
+            bmiMessage = "Underweight";
+        }
+        else if (bmi >= 18.5 && bmi < 24.9)
+        {
+            bmiMessage = "Normal weight";
+        }
+        else if (bmi >= 25 && bmi < 29.9)
+        {
+            bmiMessage = "Overweight";
+        }
+        else
+        {
+            bmiMessage = "Obesity";
+        }
+    }
+}

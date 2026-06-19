@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <AssemblyVersion>24.5.15.4</AssemblyVersion>
+        <FileVersion>24.5.15.4</FileVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Blazored.Modal" Version="7.3.1" />
+      <PackageReference Include="Blazored.Toast" Version="4.2.1" />
+      <PackageReference Include="DevExpress.Xpo" Version="23.2.6" />
+      <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+      <PackageReference Include="RestSharp" Version="110.2.0" />
+      <PackageReference Include="Stripe.net" Version="44.9.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\CoursesProject.Core\CoursesProject.Core.csproj" />
+    </ItemGroup>
+
+</Project>

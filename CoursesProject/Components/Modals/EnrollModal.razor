@@ -1,0 +1,12 @@
+﻿@rendermode InteractiveServer
+<h2>Are you sure you want to enroll to this course? </h2>
+
+<button type="button" @onclick=@Submit>Yes</button>
+<button type="button" @onclick="@Cancel" >No</button>
+
+@code {
+    [CascadingParameter] BlazoredModalInstance BlazoredModal { get; set; } = default!;
+
+    private async Task Cancel() => await BlazoredModal.CancelAsync();
+    private async Task Submit() => await BlazoredModal.CloseAsync(ModalResult.Ok());
+}

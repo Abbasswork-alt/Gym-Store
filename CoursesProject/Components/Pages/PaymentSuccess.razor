@@ -1,0 +1,20 @@
+﻿@page "/payment-success/{orderId:int}"
+@using CoursesProject.Core.Services
+@inject OrderServices OrderService
+@inject EnrollmentService EnrollmentService
+
+<h3>PaymentSuccess</h3>
+<a href="/courses/MyCourses">Click Here</a> to go to My Courses Page
+
+@code {
+    [Parameter] public int OrderId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var order = await OrderService.Get(OrderId);
+        await OrderService.MarkOrderAsPaid(OrderId);
+
+        await EnrollmentService.Add(order.UserId, order.CourseId);
+    }
+
+}

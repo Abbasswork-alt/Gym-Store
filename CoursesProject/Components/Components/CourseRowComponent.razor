@@ -1,0 +1,137 @@
+﻿@using CoursesProject.Components.Modals
+@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@inject CourseService CourseService
+@inject EnrollmentService EnrollService
+@inject StudentService StudentService
+@inject Services.UserService UserService
+@rendermode InteractiveServer
+
+@if (CurrentUser is not null)
+{
+    @foreach (CourseUser course in Courses)
+    {
+
+        <div class="col">
+            <div class="courses__item courses__item-three shine__animate-item">
+                <div class="courses__item-thumb">
+                    <a href="/coursedetails" class="shine__animate-link">
+                        <img src="@($"data:image/png;base64,{course.ImageBase64}")" alt="img">
+                    </a>
+                </div>
+                <div class="courses__item-content">
+                    <ul class="courses__item-meta list-wrap">
+                        <li class="courses__item-tag">
+                            <a href="/courses">@course.Category</a>
+                            <div class="avg-rating">
+                                <i class="fas fa-star"></i> (@course.Rating Reviews)
+                            </div>
+                        </li>
+                        <li class="price"><del>$29.00</del>@course.Price</li>
+                    </ul>
+                    <h5 class="title"><a href="/CourseDetails/@course.Oid">@course.Title</a></h5>
+                    <p class="author">By <a href="#">@course.Author (@Category)</a></p>
+
+                    @{
+                        var isEnrolled = EnrollmentService.IsEnrolled(CurrentUser.Oid, course.Oid);
+                    }
+
+                    @if (isEnrolled)
+                    {
+
+
+                    <p class="info">when an unknown printer took a galley of type and scrambled type specimen book It has survived not only.</p>
+                    <div class="courses__item-bottom">
+                        <div class="button">
+                            <a href="/coursedetails">
+                                <span class="text">Enrolled</span>
+                                <i class="flaticon-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                
+                <p class="info">when an unknown printer took a galley of type and scrambled type specimen book It has survived not only.</p>
+                <div class="courses__item-bottom">
+                    <div class="button">
+                        <a href="/coursedetails">
+                            <span class="text" @onclick="@(x=> ShowEnrollModal(course))" >Enroll Now </span>
+                            <i class="flaticon-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+
+
+    }
+}
+
+
+@code {
+    [Inject] public IModalService Modal { get; set; } = default!;
+    [Inject] public IToastService ToastService { get; set; } = default!;
+    [Inject] public NavigationManager NavigationManager { get; set; } = default!;
+    [Inject] public EnrollmentService EnrollmentService { get; set; } = default!;
+    [Parameter] public string? SearchTerm { get; set; }
+
+    private StudentUser CurrentUser { get; set; }
+
+    [Parameter]
+    public string Category { get; set; } = string.Empty;
+
+    private List<CourseUser> Courses { get; set; } = new List<CourseUser>();
+    protected override async Task OnInitializedAsync()
+    {
+        CurrentUser = await UserService.GetLoggedInUserAsync();
+        Courses = await CourseService.GetCourses(); // Assuming GetCourses() returns a list of courses
+
+        if (!string.IsNullOrEmpty(Category))
+        {
+            Courses = Courses.Where(x => x.Category == Category).ToList();
+        }
+
+        if (!string.IsNullOrWhiteSpace(SearchTerm))
+        {
+            Courses = Courses.Where(x => x.Title.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase)
+            || x.Description.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+
+
+    }
+
+    public async Task ShowEnrollModal(CourseUser selectedCourse)
+    {
+        var user = await UserService.GetLoggedInUserAsync();
+        if (string.IsNullOrWhiteSpace(user.CreditCardCredentials))
+        {
+            NavigationManager.NavigateTo("/profile");
+            return;
+        }
+
+        var result = await Modal.Show<EnrollModal>("Enrol").Result;
+        if (result.Cancelled)
+        {
+
+        }
+        else
+        {
+            await EnrollmentService.Add(user.Oid, selectedCourse.Oid);
+            ToastService.ShowSuccess("You have Enrolled");
+        }
+    }
+    // public void clickme(int id)
+    // {
+    //     var c =CourseService.GetCourse(id);
+    //     var c =CourseService.GetCourse(id);
+    //     CourseUser cc = (CourseUser)c;
+    //     EnrollService.Add(userId, cc);
+    // }
+
+}
+

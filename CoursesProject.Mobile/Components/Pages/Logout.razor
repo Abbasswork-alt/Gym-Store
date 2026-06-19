@@ -1,0 +1,15 @@
+﻿@page "/Logout"
+@inject NavigationManager NavigationManager
+@inject UserServices UserService
+<h3>Logout</h3>
+
+@code {
+    protected override Task OnInitializedAsync()
+    {
+        UserService.Logout();
+        NavigationManager.NavigateTo("/login");
+
+        return base.OnInitializedAsync();
+    }
+
+}

@@ -1,0 +1,31 @@
+﻿@page "/counter"
+@rendermode InteractiveServer
+
+<PageTitle>Counter</PageTitle>
+
+<h1>Counter</h1>
+
+<p role="status">Current count: @currentCount</p>
+
+<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+
+<label>type your name</label>
+<input type="text" @bind-value="myName" />
+<button type="button" @onclick="ShowMessage">Click Me</button>
+<p>@result</p>
+
+@code {
+    private int currentCount = 0;
+    private string myName = "";
+    private string result = "";
+    
+    private void IncrementCount()
+    {
+        currentCount++;
+    }
+
+    private void ShowMessage()
+    {
+        result = $"Hello, {myName}";
+    }
+}

@@ -1,0 +1,178 @@
+﻿@page "/ManageInstructor/{InstructorId:int}"
+@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@using DevExpress.Xpo
+@inject UnitOfWork UnitOfWork
+@inject InstructorService InstructorService
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 font-size-18">Manage Course</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item">
+                        <a href="/">Admin</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Instructors</a>
+                    </li>
+                    <li class="breadcrumb-item active">Manage Instructor '@(Instructor?.Name)'</li>
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+@if (Instructor is not null)
+{
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <h4 class="card-title">Edit Instructor '@Instructor.Name' </h4>
+                    <p class="card-title-desc">Edit Instructor Details Below.</p>
+                    <EditForm Model="@Instructor" OnValidSubmit="OnValidSubmit">
+                        <DataAnnotationsValidator/>
+                        <MudGrid>
+                            <MudItem xs="12" sm="12">
+                                <MudCard>
+                                    <MudCardContent>
+                                        <MudTextField Label="Name" HelperText="Instructor Name"
+                                                      @bind-Value="Instructor.Name" For="@(() => Instructor.Name)"/>
+                                        <MudTextField Label="Last Name" Class="mt-3"
+                                                      @bind-Value="Instructor.Lastname" For="@(() => Instructor.Lastname)" />        
+                                        <MudTextField Label="Phone Number" Class="mt-3"
+                                                      @bind-Value="Instructor.PhoneNumber" For="@(() => Instructor.PhoneNumber)"/>
+                                        <MudTextField Label="Description" Class="mt-3"
+                                                      @bind-Value="Instructor.Descrip" For="@(() => Instructor.Descrip)" />
+                                        <MudTextField Label="Email" Class="mt-3"
+                                                      @bind-Value="Instructor.Email" For="@(() => Instructor.Email)" />
+                                        <MudTextField Label="Type of Work" Class="mt-3"
+                                                      @bind-Value="Instructor.Work" For="@(() => Instructor.Work)" />
+                                        @* skills *@
+                                        <MudTextField Label="Skill 1" Class="mt-3"
+                                                      @bind-Value="Instructor.skill1" For="@(() => Instructor.skill1)" />
+                                        <MudTextField Label="Skill 2" Class="mt-3"
+                                                      @bind-Value="Instructor.skill2" For="@(() => Instructor.skill2)" />
+                                        <MudTextField Label="Skill 3" Class="mt-3"
+                                                      @bind-Value="Instructor.skill3" For="@(() => Instructor.skill3)" />
+                                        <MudTextField Label="Skill 4" Class="mt-3"
+                                                      @bind-Value="Instructor.skill4" For="@(() => Instructor.skill4)" />
+                                        @* Skill inputs *@
+                                        <MudTextField Label="Skill 1 Percentage" Class="mt-3"
+                                                      @bind-Value="Instructor.sk1" For="@(() => Instructor.sk1)" />
+                                        <MudTextField Label="Skill 2 Percentage" Class="mt-3"
+                                                      @bind-Value="Instructor.sk2" For="@(() => Instructor.sk2)" />
+                                        <MudTextField Label="Skill 3 Percentage" Class="mt-3"
+                                                      @bind-Value="Instructor.sk3" For="@(() => Instructor.sk3)" />
+                                        <MudTextField Label="Skill 4 Percentage" Class="mt-3"
+                                                      @bind-Value="Instructor.sk4" For="@(() => Instructor.sk4)" />
+
+                                        <br/><br/>
+                                        <span>Instructor Image</span><br/>
+                                        <MudImage Src="@($"data:image/png;base64,{Instructor.ImageBase64}")" Style="max-width:500px"></MudImage>
+
+                                        <MudFileUpload T="IBrowserFile"  FilesChanged="UploadImage">
+                                            <ButtonTemplate Context="uploadContext">
+                                                <MudButton HtmlTag="label"
+                                                           Variant="Variant.Filled"
+                                                           Color="Color.Primary"
+                                                           StartIcon="@Icons.Material.Filled.CloudUpload"
+                                                           for="@uploadContext.Id">
+                                                    Upload Image
+                                                </MudButton>
+                                            </ButtonTemplate>
+                                        </MudFileUpload>
+                                        <span>@UploadImageMessage</span>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto">Update</MudButton>
+                                    </MudCardActions>
+
+                                    <MudPaper Class="pa-4 mud-height-full">
+                                        @* <MudText Typo="Typo.subtitle2">Validation Summary</MudText> *@
+                                        @if (success)
+                                        {
+                                            <MudText Color="Color.Success">Success</MudText>
+                                        }
+                                        else
+                                        {
+                                            <MudText Color="@Color.Error">
+                                                <ValidationSummary/>
+                                            </MudText>
+                                        }
+                                    </MudPaper>
+                                </MudCard>
+                            </MudItem>
+                            <MudItem xs="12" sm="5">
+
+                            </MudItem>
+
+                        </MudGrid>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+        <!-- end col -->
+    </div>
+}
+
+@code {
+    [Parameter] public int InstructorId { get; set; }
+    bool success;
+    string[] errors = { };
+    MudForm form;
+    public Instructors? Instructor { get; set; }
+    public string UploadImageMessage { get; set; } = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (InstructorId == -1)
+        {
+            Instructor = new Instructors(UnitOfWork);
+
+        }
+        else
+        {
+            Instructor = await InstructorService.Get(UnitOfWork, InstructorId);
+
+        }
+        //await InstructorService.AddSampleInstructors();
+        // Instructor = await InstructorService.Get(UnitOfWork, InstructorId);
+        
+    }
+
+    private void OnValidSubmit(EditContext context)
+    {
+        success = true;
+        
+        Instructor.Save();
+        UnitOfWork.CommitChanges();
+        StateHasChanged();
+    }
+    
+    private async Task UploadImage(IBrowserFile file)
+    {
+        UploadImageMessage = "Uploading...";
+        StateHasChanged();
+
+        var ms = new MemoryStream();
+        await file.OpenReadStream(209715200).CopyToAsync(ms);
+        var b64 = Convert.ToBase64String(ms.ToArray());
+        Instructor!.ImageBase64 = b64;
+
+
+        UploadImageMessage = "Uploaded";
+        StateHasChanged();
+    }
+
+
+}

@@ -1,0 +1,56 @@
+﻿@page "/Register"
+@rendermode InteractiveServer
+
+<!-- singUp-area -->
+<section class="singUp-area section-py-120">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-6 col-lg-8">
+                <div class="singUp-wrap">
+                    <h2 class="title">Create Your Account</h2>
+                    <p>Hey there! Ready to join the party? We just need a few details from you to get <br> started. Let's do this!</p>
+                    <form action="#" class="account__form">
+                        <div class="row gutter-20">
+                            <div class="col-md-6">
+                                <div class="form-grp">
+                                    <label for="fast-name">First Name</label>
+                                    <input type="text" id="fast-name" placeholder="First Name" @bind-value="_firstName">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-grp">
+                                    <label for="last-name">Last name</label>
+                                    <input type="text" id="last-name" placeholder="Last name"  @bind-value="_lastName">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-grp">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" placeholder="email" @bind-value="_email">
+                        </div>
+                        <div class="form-grp">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" placeholder="password" @bind-value="_password">
+                        </div>
+                        <div class="form-grp">
+                            <label for="confirm-password">Confirm Password</label>
+                            <input type="password" id="confirm-password" placeholder="Confirm Password"  @bind-value="_confirmPassword">
+                        </div>
+                        <span style="color:red">@_error</span>
+                        <button type="button" class="btn btn-two arrow-btn" @onclick="@RegisterStudentUser">Sign Up<img src="/assets/img/icons/right_arrow.svg" alt="img" class="injectable" 
+                                                                                        ></button>
+                        
+                    </form>
+                    <div class="account__switch">
+                        <p>Already have an account?<a href="/login">Login</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- singUp-area-end -->
+
+@code {
+    
+}

@@ -1,0 +1,146 @@
+﻿@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@* @using CoursesProject.Services *@
+@inject EnrollmentService EnrollService
+@inject CourseService CourseService
+@inject StudentService StudentService
+@* @inject UserService UserService  *@
+@inject UserServices UserService
+
+@foreach (var course in ECourses)
+{
+    <div class="course-card">
+        <div class="course-card-content">
+            <div class="course-thumbnail">
+                <a href="/CourseDetails/@course.Oid">
+                    <img src="@($"data:image/png;base64,{course.ImageBase64}")" alt="Course Thumbnail">
+                </a>
+            </div>
+            <div class="course-details">
+                <ul class="course-category">
+                    <li>
+                        <a href="/CourseDetails/@course.Oid">@course.Category</a>
+                    </li>
+                    <li><i class="review-icon"></i> 4.8 Reviews</li>
+                </ul>
+                <h5 class="course-title"><a href="/CourseDetails/@course.Oid">@course.Title</a></h5>
+                <p class="course-author">By<a href="/CourseDetails/@course.Oid">@course.Author</a></p>
+            </div>
+        </div>
+    </div>
+}
+@code {
+    // [Parameter]
+    // public string Category { get; set; } = string.Empty;
+    // [Parameter]
+    // public StudentService UserService { get; set; }
+    private List<CourseUser> ECourses { get; set; } = new List<CourseUser>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = UserService.LoggedInUser!;
+        // var user = await UserService.GetLoggedInUserAsync();
+        ECourses = (await EnrollService.GetEnrolledCourses(user.Oid)).Select(x => x.Course).ToList();
+
+
+    }
+
+}
+<style>
+    /* Base styles for the course card */
+    .course-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+        .course-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+    /* Layout for the course card content */
+    .course-card-content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Styling for the course thumbnail */
+    .course-thumbnail img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    /* Details section inside the course card */
+    .course-details {
+        padding: 16px;
+        background-color: #fff;
+    }
+
+    /* Styling for the course category */
+    .course-category {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        align-items: center;
+    }
+
+        .course-category li {
+            margin-right: 10px;
+        }
+
+        .course-category a {
+            text-decoration: none;
+            color: #007bff;
+            font-weight: bold;
+        }
+
+            .course-category a:hover {
+                text-decoration: underline;
+            }
+
+    .review-icon {
+        width: 16px;
+        height: 16px;
+        background: url('path_to_review_icon.svg') no-repeat center center;
+        background-size: contain;
+        display: inline-block;
+        margin-right: 5px;
+    }
+
+    /* Styling for the course title */
+    .course-title {
+        font-size: 1.25rem;
+        margin: 10px 0;
+    }
+
+        .course-title a {
+            text-decoration: none;
+            color: #333;
+        }
+
+            .course-title a:hover {
+                text-decoration: underline;
+            }
+
+    /* Styling for the course author */
+    .course-author {
+        font-size: 0.875rem;
+        color: #666;
+    }
+
+        .course-author a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+            .course-author a:hover {
+                text-decoration: underline;
+            }
+
+
+</style>

@@ -1,0 +1,50 @@
+﻿@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@inject InstructorService Instructor
+
+@foreach (var Inst in Insts)
+{
+    <div class="col-xl-4 col-sm-6">
+        <div class="instructor__item">
+            <div class="instructor__thumb">
+                <a href="/instd/@Inst.Oid"><img src="@($"data:image/png;base64,{Inst.ImageBase64}")" alt="img"></a>
+            </div>
+            <div class="instructor__content">
+                <h2 class="title"><a href="/instd/@Inst.Oid">@Inst.Name @Inst.Lastname</a></h2>
+                <span class="designation">@Inst.Work</span>
+                   <p class="avg-rating">
+            <i class="fas fa-star"></i>
+            (4.8 Ratings)
+            </p>
+                 <div class="instructor__social">
+            <ul class="list-wrap">
+            <li><a href="#"><i class="fab fa-facebook-f"></i></a></li>
+            <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+            <li><a href="#"><i class="fab fa-whatsapp"></i></a></li>
+            <li><a href="#"><i class="fab fa-instagram"></i></a></li>
+            </ul>
+            </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    // [Parameter]
+    // public string Category { get; set; } = string.Empty;
+
+    private List<Instructors> Insts { get; set; } = new List<Instructors>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Insts = await Instructor.GetInst(); // Assuming GetCourses() returns a list of courses
+
+        // if (!string.IsNullOrEmpty(Category))
+        // {
+        //     Courses = Courses.Where(x => x.Category == Category).ToList();
+        // }
+
+
+
+    }
+}

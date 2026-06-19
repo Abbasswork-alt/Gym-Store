@@ -1,0 +1,191 @@
+﻿@using CoursesProject.Components.Modals
+@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@using Microsoft.AspNetCore.Authorization
+@using Stripe
+@using Stripe.Checkout
+@using Stripe.Climate
+@inject CourseService CourseService
+@inject EnrollmentService EnrollService
+@inject StudentService StudentService
+@inject Services.UserService UserService
+@inject NavigationManager NavigationManager
+@inject OrderServices OrderService
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@if (CurrentUser is not null)
+{
+    if (Courses.Count == 0)
+    {
+        <h1>No Courses Found</h1>
+    }
+    foreach (CourseUser course in Courses)
+    {
+        <div class="col">
+            <div class="courses__item shine__animate-item">
+                <div class="courses__item-thumb">
+                    <a href="/CourseDetails/@course.Oid" class="shine__animate-link">
+                        <img src="@($"data:image/png;base64,{course.ImageBase64}")" alt="img">
+                    </a>
+                </div>
+                <div class="courses__item-content">
+                    <ul class="courses__item-meta list-wrap">
+                        <li class="courses__item-tag">
+                            <a href="/courses">@course.Category</a>
+                        </li>
+                        <li class="avg-rating"><i class="fas fa-star"></i> @course.Rating</li>
+                    </ul>
+                    <h5 class="title"><a href="/CourseDetails/@course.Oid">@course.Title</a></h5>
+                    <p class="author">By <a href="#">@course.Author</a></p>
+
+                    @{
+                        var isEnrolled = EnrollmentService.IsEnrolled(CurrentUser.Oid, course.Oid);
+                    }
+                    @if (isEnrolled)
+                    {
+                        <div class="courses__item-bottom">
+                            <button type="button" class="btn btn-two arrow-btn">
+                                Enrolled<img src="/assets/img/icons/right_arrow.svg" alt="img" class="injectable">
+                            </button>
+                            <h5 class="price">@course.Price.ToString()</h5>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="courses__item-bottom">
+                            @* <button type="button" class="btn btn-two arrow-btn" @onclick="@(x => ShowEnrollModal(course))"> *@
+                            @*     Enroll Now<img src="/assets/img/icons/right_arrow.svg" alt="img" class="injectable"> *@
+                            @* </button> *@
+                            <form method="post" @formname="checkout-form" @onsubmit="@(x=> CheckoutAsync(course))">
+                                <AntiforgeryToken/>
+                                
+                                <button type="submit" class="btn btn-sm btn-primary">Paynow</button>
+                            </form>
+                            <h5 class="price">$@course.Price</h5>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <h1>Loading...</h1>
+}
+
+@code {
+    [Inject] public IModalService Modal { get; set; } = default!;
+    [Inject] public IToastService ToastService { get; set; } = default!;
+    [Inject] public EnrollmentService EnrollmentService { get; set; } = default!;
+    [Parameter] public string? SearchTerm { get; set; }
+    [Parameter] public int? InstructorId { get; set; }
+    private StudentUser? CurrentUser { get; set; }
+
+
+    [Parameter]
+    public string Category { get; set; } = string.Empty;
+
+    private List<CourseUser> Courses { get; set; } = new List<CourseUser>();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        CurrentUser = await UserService.GetLoggedInUserAsync();
+        if (CurrentUser == null)
+        {
+            NavigationManager.NavigateTo("/login");
+            return;
+        }
+
+        Courses = await CourseService.GetCourses(); // Assuming GetCourses() returns a list of courses
+
+        if(InstructorId is not null && InstructorId.Value >0)
+        {
+            Courses = Courses.Where(x => x.InstructorId == InstructorId).ToList();
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(Category))
+        {
+            Courses = Courses.Where(x => x.Category == Category).ToList();
+        }
+
+        if (!string.IsNullOrWhiteSpace(SearchTerm))
+        {
+            if (SearchTerm == "MyCourses")
+            {
+                Courses = Courses.Where(x => EnrollmentService.IsEnrolled(CurrentUser.Oid, x.Oid)).ToList();
+            }
+            else
+            {
+                Courses = Courses.Where(x => x.Title.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase)
+                                             || x.Description.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase)).ToList();
+            }
+        }
+    }
+
+    public async Task ShowEnrollModal(CourseUser selectedCourse)
+    {
+        var user = await UserService.GetLoggedInUserAsync();
+        if (string.IsNullOrWhiteSpace(user.CreditCardCredentials))
+        {
+            NavigationManager.NavigateTo("/profile");
+            return;
+        }
+
+        var result = await Modal.Show<EnrollModal>("Enroll").Result;
+        if (result.Cancelled)
+        {
+            // Handle cancellation
+        }
+        else
+        {
+            await EnrollmentService.Add(user.Oid, selectedCourse.Oid);
+            ToastService.ShowSuccess("You have Enrolled");
+        }
+    }
+    private async Task CheckoutAsync(CourseUser course)
+    {
+        var result = await Modal.Show<EnrollModal>("Enroll").Result;
+        if (result.Cancelled)
+        {
+            return;
+        }
+        
+        var domain = NavigationManager.BaseUri.TrimEnd('/');
+        var order = await OrderService.CreateOrder(CurrentUser!.Oid, course.Oid, decimal.Parse(course.Price));
+        
+        var lineItems = Courses.Where(x=> x.Oid == course.Oid).Select(p => new SessionLineItemOptions
+            {
+                Quantity=1,
+
+                PriceData= new SessionLineItemPriceDataOptions
+                {
+                    Currency="USD",
+                    UnitAmountDecimal =Decimal.Parse(p?.Price ?? "0")*100,
+                    ProductData = new SessionLineItemPriceDataProductDataOptions
+                    {
+                        Name=p.Title
+                    }
+                }
+
+            }).ToList();
+        var options = new SessionCreateOptions
+            {
+                LineItems = lineItems,
+                Mode = "payment",
+                SuccessUrl = domain + $"/payment-success/{order.Oid}",
+                CancelUrl = domain ,
+            };
+
+
+        var service = new SessionService();
+        Session session =await service.CreateAsync(options);
+        NavigationManager.NavigateTo(session.Url);
+
+    
+    }
+
+}

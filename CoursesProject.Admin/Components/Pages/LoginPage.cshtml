@@ -1,0 +1,122 @@
+﻿
+@page "/Account/Login"
+@* @using Microsoft.AspNetCore.Antiforgery *@
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@model CoursesProject.Admin.Components.Pages.LoginPage
+@* @inject IAntiforgery Antiforgery *@
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@* @{ *@
+@*     _ = Antiforgery.GetAndStoreTokens(HttpContext).RequestToken; *@
+@* } *@
+
+@{
+    Layout = null;
+}
+
+<!doctype html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8" />
+    <title>Login | JAG GYM - Admin & Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="Premium Multipurpose Admin & Dashboard Template" name="description" />
+    <meta content="Themesbrand" name="author" />
+    <!-- App favicon -->
+    <link rel="shortcut icon" href="/assets/images/JAG.ico">
+
+    <!-- Bootstrap Css -->
+    <link href="/assets/css/bootstrap.min.css" id="bootstrap-style" rel="stylesheet" type="text/css" />
+    <!-- Icons Css -->
+    <link href="/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
+    <!-- App Css-->
+    <link href="/assets/css/app.min.css" id="app-style" rel="stylesheet" type="text/css" />
+<style>
+    html, body {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container-fluid {
+    min-height: 100vh; /* Full height */
+}
+</style>
+</head>
+
+<body class="auth-body-bg">
+
+    <div class="container-fluid d-flex align-items-center justify-content-center min-vh-100">
+        <!-- Log In page -->
+        <div class="row justify-content-center">
+            <div class="col-lg-12 pe-0">
+                <div class="card mb-0 shadow-none">
+                    <div class="card-body">
+                        <h3 class="text-center m-0">
+                            <a href="index.html" class="logo logo-admin"><img src="/assets/images/JAG.jpg"
+                                    height="60" alt="logo" class="my-3"></a>
+                        </h3>
+                        <div class="px-2 mt-2">
+                            <h4 class="font-size-18 mb-2 text-center">Welcome Back !</h4>
+                            <p class="text-muted text-center">Sign in to continue to JAG Admin.</p>
+                            <form class="form-horizontal my-4" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label" for="username">Username</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text" id="basic-addon1"><i class="far fa-user"></i></span>
+                                        <input type="text" class="form-control" id="username" placeholder="Enter username" asp-for="UserName">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="userpassword">Password</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text" id="basic-addon2"><i class="fa fa-key"></i></span>
+                                        <input type="password" class="form-control" id="userpassword" placeholder="Enter password" asp-for="Password">
+                                    </div>
+                                </div>
+                                <div class="mb-3 row mt-4">
+                                    <div class="col-sm-6">
+                                        <div class="form-check">
+                                            <input type="checkbox" class="form-check-input" id="customControlInline">
+                                            <label class="form-check-label" for="customControlInline">Remember me</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 text-end">
+                                        <a href="auth-recoverpw.html" class="text-muted font-size-13"><i class="mdi mdi-lock"></i> Forgot your password?</a>
+                                    </div>
+                                </div>
+                                <div class="mb-3 mb-0 row">
+                                    <div class="col-12 mt-2">
+                                        <button class="btn btn-primary w-100 waves-effect waves-light" type="submit">Log In <i class="fas fa-sign-in-alt ms-1"></i></button>
+                                        @Model.Error
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End Log In page -->
+    </div>
+    
+
+
+
+    <!-- JAVASCRIPT -->
+    <script src="/assets/libs/jquery/jquery.min.js"></script>
+    <script src="/assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/libs/metismenu/metisMenu.min.js"></script>
+    <script src="/assets/libs/simplebar/simplebar.min.js"></script>
+    <script src="/assets/libs/node-waves/waves.min.js"></script>
+
+    <script src="/assets/js/app.js"></script>
+
+</body>
+
+</html>

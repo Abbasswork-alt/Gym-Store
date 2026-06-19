@@ -1,0 +1,126 @@
+﻿@page "/ManageInstructors"
+@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@inject NavigationManager NavigationManager
+@inject InstructorService InstructorService
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 font-size-18">Manage Instructors</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Admin</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Instructors</a>
+                    </li>
+                    <li class="breadcrumb-item active">Manage Instructors</li>
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+
+                <h4 class="card-title">Instructors</h4>
+                <p class="card-title-desc">Below is a list of all Instructors in the system.</p>
+
+                <MudButton Size="@Size.Small" Variant="@Variant.Filled" Color="@Color.Primary"
+                           @onclick="@(x=>AddNewInst())">Add New Instructor</MudButton>
+
+                <MudDataGrid T="Instructors" MultiSelection="false" Items="@Instructors" SortMode="SortMode.Multiple" Filterable="true" 
+                             QuickFilter="@_quickFilter">
+                    <ToolBarContent>
+                        <MudText Typo="Typo.h6">Instructors</MudText>
+                        <MudSpacer/>
+                        <MudTextField @bind-Value="_searchString" Placeholder="Search" Adornment="Adornment.Start" Immediate="true"
+                                      AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0">
+                        </MudTextField>
+                    </ToolBarContent>
+                    <Columns>
+                        
+                        <PropertyColumn Property="@(x => x.Oid)" Title="Id" Filterable="false"/>
+                        <PropertyColumn Property="x => x.Name"/>
+                        <PropertyColumn Property="x => x.PhoneNumber"/>
+                        <TemplateColumn CellClass=" justify-end" Sortable="false" Filterable="false">
+                            <CellTemplate>
+                                <MudStack Row>
+                                    <MudButton Size="@Size.Small" Variant="@Variant.Filled" Color="@Color.Primary"
+                                               @onclick="@(x=>ManageInstructor(context.Item))">Manage</MudButton>
+                                    <MudButton Size="@Size.Small" Variant="@Variant.Filled" Color="@Color.Primary"
+                                               @onclick="@(x=>DeleteInst(context.Item))">Delete</MudButton>
+                                </MudStack>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                    <PagerContent>
+                        <MudDataGridPager T="Instructors"/>
+                    </PagerContent>
+                </MudDataGrid>
+
+            </div>
+        </div>
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+@code {
+
+
+    public Instructors[] Instructors { get; set; } = Array.Empty<Instructors>();
+    private string _searchString;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        Instructors = await InstructorService.GetAll();
+    }
+
+    private Func<Instructors, bool> _quickFilter => x =>
+    {
+        if (string.IsNullOrWhiteSpace(_searchString))
+            return true;
+
+        if (x.Name.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (x.PhoneNumber.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if ($"{x.Lastname}".Contains(_searchString))
+            return true;
+
+        return false;
+    };
+
+    private void ManageInstructor(Instructors instructor)
+    {
+        NavigationManager.NavigateTo($"/ManageInstructor/{instructor.Oid}");
+    }
+    private async Task DeleteInst(Instructors instructor)
+    {
+        await InstructorService.DeleteInst(instructor.Oid);
+        Instructors = Array.Empty<Instructors>();
+        await InvokeAsync(StateHasChanged);
+
+        await OnInitializedAsync();
+        StateHasChanged();
+    }
+    private void AddNewInst()
+    {
+        NavigationManager.NavigateTo($"/ManageInstructor/-1");
+    }
+}

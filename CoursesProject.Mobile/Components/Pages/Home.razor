@@ -1,0 +1,49 @@
+﻿@page "/"
+
+@inject UserServices UserService
+@inject NavigationManager NavigationManager
+
+@using CoursesProject.Mobile.Components.Components
+@* @rendermode InteractiveServer *@
+
+
+<PageTitle>Home2</PageTitle>
+
+
+        <div>
+            <div>
+                <div >
+                    <h2>My Courses</h2>
+                    <p>All the Courses Your Enrolled in: </p>
+                </div> 
+            </div>
+            <div  >
+                <div >
+
+            <ComponentEnroll ></ComponentEnroll>
+                  
+                </div>
+            </div>
+        </div>
+        <!-- banner-area-end -->
+ 
+@code{
+    protected override Task OnInitializedAsync()
+    {
+
+        if (!UserService.IsLoggedIn())
+        {
+            NavigationManager.NavigateTo("/login", true);
+        }
+
+        
+        return base.OnInitializedAsync();
+    }
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        //UserService.NavigateToLoginIfNotLoggedIn();
+        return base.OnAfterRenderAsync(firstRender);
+    }
+
+}

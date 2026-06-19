@@ -1,0 +1,122 @@
+﻿@page "/ManageUser/{UserId:int}"
+@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@using DevExpress.Xpo
+@inject CourseService CourseService
+@inject UnitOfWork UnitOfWork
+@inject InstructorService InstructorService
+@inject StudentService StudentService
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 font-size-18">Manage User</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Admin</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Users</a>
+                    </li>
+                    <li class="breadcrumb-item active">Manage User '@(User?.FirstName)'</li>
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+@if (User is not null)
+{
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <h4 class="card-title">Edit User '@User.FirstName' </h4>
+                    <p class="card-title-desc">Edit Course Details Below.</p>
+                    <EditForm Model="@User" OnValidSubmit="OnValidSubmit">
+                        <DataAnnotationsValidator />
+                        <MudGrid>
+                            <MudItem xs="12" sm="12">
+                                <MudCard>
+                                    <MudCardContent>
+                                        <MudTextField Label="FirstName" HelperText="User FirstName"
+                                                      @bind-Value="User.FirstName" For="@(() => User.FirstName)" />
+                                        <MudTextField Label="Goals" HelperText="Course Goals"
+                                                      @bind-Value="User.LastName" For="@(() =>User.LastName)" Lines="2" />
+                                        <MudTextField Label="Description" Class="mt-3"
+                                                      @bind-Value="User.EmailAddress" For="@(() => User.EmailAddress)"
+                                                      Lines="2" />
+                                        <MudTextField Label="Price" HelperText="Course Price"
+                                                      @bind-Value="User.CreditCardCredentials" For="@(() => User.CreditCardCredentials)" />
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto">Update</MudButton>
+                                    </MudCardActions>
+
+                                    <MudPaper Class="pa-4 mud-height-full">
+                                        @* <MudText Typo="Typo.subtitle2">Validation Summary</MudText> *@
+                                        @if (success)
+                                        {
+                                            <MudText Color="Color.Success">Success</MudText>
+                                        }
+                                        else
+                                        {
+                                            <MudText Color="@Color.Error">
+                                                <ValidationSummary />
+                                            </MudText>
+                                        }
+                                    </MudPaper>
+                                </MudCard>
+                            </MudItem>
+                            <MudItem xs="12" sm="5">
+
+                            </MudItem>
+
+                        </MudGrid>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+        <!-- end col -->
+    </div>
+}
+
+
+@code {
+    [Parameter] public int UserId { get; set; }
+    bool success;
+    string[] errors = { };
+    public StudentUser? User { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        //await InstructorService.AddSampleInstructors();
+        if (UserId == -1)
+        {
+            User = new StudentUser(UnitOfWork);
+
+        }
+        else
+        {
+            User = await StudentService.Get(UnitOfWork, UserId);
+
+        }
+     
+    }
+
+    private void OnValidSubmit(EditContext context)
+    {
+        success = true;
+
+        User.Save();
+        UnitOfWork.CommitChanges();
+        StateHasChanged();
+    }
+}

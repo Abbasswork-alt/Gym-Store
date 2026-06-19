@@ -1,0 +1,92 @@
+﻿@using CoursesProject.Components.Modals
+@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@using CoursesProject.Services
+@inject EventServices EventService
+@inject EnrollmentService EnrollService
+@inject StudentService StudentService
+@inject Services.UserService UserService
+@inject CourseService CourseService
+
+@rendermode InteractiveServer
+ 
+
+@foreach (var eventUser in events)
+{
+    <div class="col-xl-3 col-lg-4 col-md-6">
+        <div class="event__item shine__animate-item">
+            <div class="event__item-thumb">
+                <a href="/eventdetails/@eventUser.Oid" class="shine__animate-link"><img src="@($"data:image/png;base64,{eventUser.ImageBase64}")" alt="img"></a>
+            </div>
+            <div class="event__item-content">
+                <span class="date">
+                    @eventUser.date
+
+                </span>
+                <h2 class="title"><a href="/eventdetails/@eventUser.Oid">@eventUser.Title</a></h2>
+                <a href="https://maps.google.com/maps?q=@eventUser.location" class="location" target="_blank"><i class="flaticon-map"></i>@eventUser.location</a>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+
+@code {
+
+    [Inject] public IModalService Modal { get; set; } = default!;
+    [Inject] public IToastService ToastService { get; set; } = default!;
+    [Inject] public NavigationManager NavigationManager { get; set; } = default!;
+    [Inject] public EnrollmentService EnrollmentService { get; set; } = default!;
+
+    private StudentUser CurrentUser { get; set; }
+
+    [Parameter]
+    public string Category { get; set; } = string.Empty;
+
+    private List<EventUser> events { get; set; } = new List<EventUser>();
+    protected override async Task OnInitializedAsync()
+    {
+        CurrentUser = await UserService.GetLoggedInUserAsync();
+        events = await EventService.GetEvent(); // Assuming GetCourses() returns a list of courses
+
+        if (!string.IsNullOrEmpty(Category))
+        {
+            events = events.Where(x => x.Category == Category).ToList();
+        }
+
+
+
+    }
+
+    public async Task ShowEnrollModal(EventUser selectedCourse)
+    {
+        var user = await UserService.GetLoggedInUserAsync();
+        if (string.IsNullOrWhiteSpace(user.CreditCardCredentials))
+        {
+            NavigationManager.NavigateTo("/profile");
+            return;
+        }
+
+        var result = await Modal.Show<EnrollModal>("Enrol").Result;
+        if (result.Cancelled)
+        {
+
+        }
+        else
+        {
+            await EnrollmentService.Add(user.Oid, selectedCourse.Oid);
+            ToastService.ShowSuccess("You have Enrolled");
+        }
+    }
+    public async Task clickme(int id)
+    {
+        var c = await CourseService.GetCourse(id);
+        CourseUser cc = (CourseUser)c;
+        
+    }
+
+ } 
+
+

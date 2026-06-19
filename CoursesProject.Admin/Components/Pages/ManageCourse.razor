@@ -1,0 +1,212 @@
+﻿@page "/ManageCourse/{CourseId:int}"
+@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@using DevExpress.Xpo
+@inject CourseService CourseService
+@inject UnitOfWork UnitOfWork
+@inject InstructorService InstructorService
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 font-size-18">Manage Course</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Admin</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Courses</a>
+                    </li>
+                    <li class="breadcrumb-item active">Manage Course '@(Course?.Title)'</li>
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+@if (Course is not null)
+{
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <h4 class="card-title">Edit Course '@Course.Title' </h4>
+                    <p class="card-title-desc">Edit Course Details Below.</p>
+                    <EditForm Model="@Course" OnValidSubmit="OnValidSubmit">
+                        <DataAnnotationsValidator />
+                        <MudGrid>
+                            <MudItem xs="12" sm="12">
+                                <MudCard>
+                                    <MudCardContent>
+                                        <MudTextField Label="Title" HelperText="Course Title"
+                                                      @bind-Value="Course.Title" For="@(() => Course.Title)" />
+                                        <MudTextField Label="Goals" HelperText="Course Goals"
+                                                      @bind-Value="Course.courseGoals" For="@(() => Course.courseGoals)" Lines="2" />
+                                        <MudTextField Label="Description" Class="mt-3"
+                                                      @bind-Value="Course.Description" For="@(() => Course.Description)"
+                                                      Lines="2" />
+                                        <MudTextField Label="Price" HelperText="Course Price"
+                                                      @bind-Value="Course.Price" For="@(() => Course.Price)" />
+
+                                        <MudTextField Label="Rating" HelperText="Course Rating"
+                                                      @bind-Value="Course.Rating" For="@(() => Course.Rating)" />
+                                        <MudTextField Label="Level" HelperText="Course Level"
+                                                      @bind-Value="Course.level" For="@(() => Course.level)" />
+                                        <MudTextField Label="Duration" HelperText="Course Duration"
+                                                      @bind-Value="Course.duration" For="@(() => Course.duration)" />
+                                        <MudTextField Label="Category" HelperText="Course Category"
+                                                      @bind-Value="Course.Category" For="@(() => Course.Category)" />
+
+
+                                        <MudSelect Placeholder="Select Instructor" @bind-Value="@SelectedInstructor" HelperText="Select Instructor"
+                                                   ToStringFunc="@convertFunc" CloseIcon="@Icons.Material.Filled.Person"
+                                                   AdornmentColor="Color.Tertiary">
+                                            @foreach (var inst in Instructors)
+                                            {
+                                                <MudSelectItem Value="@(inst)" />
+                                            }
+
+                                        </MudSelect>
+<br/><br/>
+                                        <span>Course Image</span><br/>
+                                        <MudImage Src="@($"data:image/png;base64,{Course.ImageBase64}")" Style="max-width:500px"></MudImage>
+                                        
+                                        <MudFileUpload T="IBrowserFile"  FilesChanged="UploadImage">
+                                            <ButtonTemplate Context="uploadContext">
+                                                <MudButton HtmlTag="label"
+                                                           Variant="Variant.Filled"
+                                                           Color="Color.Primary"
+                                                           StartIcon="@Icons.Material.Filled.CloudUpload"
+                                                           for="@uploadContext.Id">
+                                                    Upload Image
+                                                </MudButton>
+                                            </ButtonTemplate>
+                                        </MudFileUpload>
+                                        <span>@UploadImageMessage</span>
+
+                                        <br/><br/>
+                                        <span>Course Video</span>
+                                        <MudFileUpload T="IBrowserFile"  FilesChanged="UploadFiles">
+                                            <ButtonTemplate Context="uploadContext">
+                                                <MudButton HtmlTag="label"
+                                                           Variant="Variant.Filled"
+                                                           Color="Color.Primary"
+                                                           StartIcon="@Icons.Material.Filled.CloudUpload"
+                                                           for="@uploadContext.Id">
+                                                    Upload Video
+                                                </MudButton>
+                                            </ButtonTemplate>
+                                        </MudFileUpload>
+                                        <span>@UploadMessage</span>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto">Update</MudButton>
+                                    </MudCardActions>
+
+                                    <MudPaper Class="pa-4 mud-height-full">
+                                        @* <MudText Typo="Typo.subtitle2">Validation Summary</MudText> *@
+                                        @if (success)
+                                        {
+                                            <MudText Color="Color.Success">Success</MudText>
+                                        }
+                                        else
+                                        {
+                                            <MudText Color="@Color.Error">
+                                                <ValidationSummary />
+                                            </MudText>
+                                        }
+                                    </MudPaper>
+                                </MudCard>
+                            </MudItem>
+                            <MudItem xs="12" sm="5">
+
+                            </MudItem>
+
+                        </MudGrid>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+        <!-- end col -->
+    </div>
+}
+
+@code {
+    [Parameter] public int CourseId { get; set; }
+    bool success;
+    string[] errors = { };
+    MudForm form;
+    public CourseUser? Course { get; set; }
+    public Instructors[] Instructors { get; set; } = Array.Empty<Instructors>();
+    private Func<Instructors, string> convertFunc = ci => ci?.Name ?? "";
+    public Instructors SelectedInstructor { get; set; }
+    public string UploadMessage { get; set; } = "";
+    public string UploadImageMessage { get; set; } = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        //await InstructorService.AddSampleInstructors();
+        if (CourseId == -1)
+        {
+            Course = new CourseUser(UnitOfWork)
+                {
+                    Category = "PT"
+                };
+        }
+        else
+        {
+            Course = await CourseService.Get(UnitOfWork, CourseId);
+
+        }
+        Instructors = await InstructorService.GetAll();
+        SelectedInstructor = Instructors.FirstOrDefault(x => x.Oid == Course.InstructorId);
+    }
+
+    private void OnValidSubmit(EditContext context)
+    {
+        success = true;
+        Course.InstructorId = SelectedInstructor.Oid;
+        Course.Save();
+        UnitOfWork.CommitChanges();
+        StateHasChanged();
+    }
+
+    private async Task UploadFiles(IBrowserFile file)
+    {
+        UploadMessage = "Uploading...";
+        StateHasChanged();
+
+        var fileName = $"{Guid.NewGuid()}.{Path.GetExtension(file.Name)}";
+        var path = Path.Combine("d:\\CourseVideos", fileName);
+        var ms = new MemoryStream();
+        await file.OpenReadStream(209715200).CopyToAsync(ms);
+        await File.WriteAllBytesAsync(path, ms.ToArray());
+        Course!.VideoPhysicalPath = path;
+
+
+        UploadMessage = "Uploaded";
+        StateHasChanged();
+    }
+    
+    private async Task UploadImage(IBrowserFile file)
+    {
+        UploadImageMessage = "Uploading...";
+        StateHasChanged();
+
+        var ms = new MemoryStream();
+        await file.OpenReadStream(209715200).CopyToAsync(ms);
+        var b64 = Convert.ToBase64String(ms.ToArray());
+        Course!.ImageBase64 = b64;
+
+
+        UploadImageMessage = "Uploaded";
+        StateHasChanged();
+    }
+
+}

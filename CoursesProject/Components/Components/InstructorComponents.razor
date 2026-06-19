@@ -1,0 +1,70 @@
+﻿<h3>InstructorComponents</h3>
+
+
+@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@inject CourseService CourseService
+@inject InstructorService Instructor
+
+@foreach (var course in Courses)
+{
+   <div class="swiper-wrapper">
+    <div class="swiper-slide">
+        <div class="courses__item shine__animate-item">
+            <div class="courses__item-thumb">
+                <a href="/coursedetails/@course.Oid" class="shine__animate-link">
+                    <img src="@($"data:image/png;base64,{course.ImageBase64}")" alt="img">
+                </a>
+            </div>
+            <div class="courses__item-content">
+                <ul class="courses__item-meta list-wrap">
+                    <li class="courses__item-tag">
+                        <a href="/coursedetails/@course.Oid">@course.Title</a>
+                    </li>
+                    <li class="avg-rating"><i class="fas fa-star"></i>  @course.Rating </li>
+                </ul>
+                <h5 class="title"><a href="course-details.html">Learning JavaScript With Imagination</a></h5>
+                <p class="author">By <a href="#"> @course.Author </a></p>
+                <div class="courses__item-bottom">
+                    <div class="button">
+                        <a href="course-details.html">
+                            <span class="text">Enroll Now</span>
+                            <i class="flaticon-arrow-right"></i>
+                        </a>
+                    </div>
+                    <h5 class="price">$@course.Price</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+}
+
+
+@* <script src="assets/js/main.js"></script> *@
+@code {
+    [Parameter] public int InstructorId { get; set; }
+
+    private CourseUser[] Courses { get; set; } = Array.Empty<CourseUser>();
+
+
+
+    [Inject] public InstructorService InstructorService { get; set; } = null!;
+    [Inject] public EmailService EmailService { get; set; } = null!;
+
+    // private Instructors? Instructor { get; set; }
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        // Instructor = await InstructorService.Get(1);
+        Courses = await CourseService.GetByInstructor(InstructorId); // Assuming GetCourses() returns a list of courses
+
+        
+
+
+    }
+}

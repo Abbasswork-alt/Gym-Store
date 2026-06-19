@@ -1,0 +1,203 @@
+﻿
+@page "/Events"
+
+
+@rendermode InteractiveServer
+
+@using CoursesProject.Components.Components
+
+<body>
+
+    <!--Preloader-->
+    @* <div id="preloader">
+        <div id="loader" class="loader">
+            <div class="loader-container">
+                <div class="loader-icon"><img src="assets/img/logo/preloader.svg" alt="Preloader"></div>
+            </div>
+        </div>
+    </div> *@
+    <!--Preloader-end -->
+
+    <!-- Scroll-top -->
+    <button class="scroll__top scroll-to-target" data-target="html">
+        <i class="tg-flaticon-arrowhead-up"></i>
+    </button>
+    <!-- Scroll-top-end-->
+
+    <!-- header-area -->
+    
+    <!-- header-area-end -->
+
+
+
+    <!-- main-area -->
+    <main class="main-area fix">
+
+        <!-- breadcrumb-area -->
+        <section class="breadcrumb__area breadcrumb__bg" data-background="assets/img/bg/breadcrumb_bg.jpg">
+            <div class="container">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="breadcrumb__content">
+                            <h3 class="title">All Events</h3>
+                            <nav class="breadcrumb">
+                                <span property="itemListElement" typeof="ListItem">
+                                    <a href="/">Home</a>
+                                </span>
+                                <span class="breadcrumb-separator"><i class="fas fa-angle-right"></i></span>
+                                <span property="itemListElement" typeof="ListItem">Events</span>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="breadcrumb__shape-wrap">
+                <img src="assets/img/others/breadcrumb_shape01.svg" alt="img" class="alltuchtopdown">
+                <img src="assets/img/others/breadcrumb_shape02.svg" alt="img" data-aos="fade-right" data-aos-delay="300">
+                <img src="assets/img/others/breadcrumb_shape03.svg" alt="img" data-aos="fade-up" data-aos-delay="400">
+                <img src="assets/img/others/breadcrumb_shape04.svg" alt="img" data-aos="fade-down-left" data-aos-delay="400">
+                <img src="assets/img/others/breadcrumb_shape05.svg" alt="img" data-aos="fade-left" data-aos-delay="400">
+            </div>
+        </section>
+        <!-- breadcrumb-area-end -->
+
+        <!-- event-area -->
+        <section class="event__area-two section-py-120">
+            <div class="container">
+                <div class="event__inner-wrap">
+                    <div class="row justify-content-center">
+                        <EventComponent></EventComponent>
+                        
+                 @*        <div class="col-xl-3 col-lg-4 col-md-6">
+                            <div class="event__item shine__animate-item">
+                                <div class="event__item-thumb">
+                                    <a href="events-details.html" class="shine__animate-link"><img src="assets/img/events/event_thumb02.jpg" alt="img"></a>
+                                </div>
+                                <div class="event__item-content">
+                                    <span class="date">25 June, 2024</span>
+                                    <h2 class="title"><a href="events-details.html">Aewe Creating Futures Through Technology</a></h2>
+                                    <a href="https://maps.google.com/maps" class="location" target="_blank"><i class="flaticon-map"></i>Tokyo Japan</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-4 col-md-6">
+                            <div class="event__item shine__animate-item">
+                                <div class="event__item-thumb">
+                                    <a href="events-details.html" class="shine__animate-link"><img src="assets/img/events/event_thumb03.jpg" alt="img"></a>
+                                </div>
+                                <div class="event__item-content">
+                                    <span class="date">25 June, 2024</span>
+                                    <h2 class="title"><a href="events-details.html">Exactly How Technology Can Make Reading</a></h2>
+                                    <a href="https://maps.google.com/maps" class="location" target="_blank"><i class="flaticon-map"></i>Colorado</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-4 col-md-6">
+                            <div class="event__item shine__animate-item">
+                                <div class="event__item-thumb">
+                                    <a href="events-details.html" class="shine__animate-link"><img src="assets/img/events/event_thumb04.jpg" alt="img"></a>
+                                </div>
+                                <div class="event__item-content">
+                                    <span class="date">25 June, 2024</span>
+                                    <h2 class="title"><a href="events-details.html">Learning JavaScript With Imagination</a></h2>
+                                    <a href="https://maps.google.com/maps" class="location" target="_blank"><i class="flaticon-map"></i>Alexander City</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-4 col-md-6">
+                            <div class="event__item shine__animate-item">
+                                <div class="event__item-thumb">
+                                    <a href="events-details.html" class="shine__animate-link"><img src="assets/img/events/event_thumb05.jpg" alt="img"></a>
+                                </div>
+                                <div class="event__item-content">
+                                    <span class="date">25 June, 2024</span>
+                                    <h2 class="title"><a href="events-details.html">Make Your Magnificent May 2023 Edition</a></h2>
+                                    <a href="https://maps.google.com/maps" class="location" target="_blank"><i class="flaticon-map"></i>Alaska</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-4 col-md-6">
+                            <div class="event__item shine__animate-item">
+                                <div class="event__item-thumb">
+                                    <a href="events-details.html" class="shine__animate-link"><img src="assets/img/events/event_thumb06.jpg" alt="img"></a>
+                                </div>
+                                <div class="event__item-content">
+                                    <span class="date">25 June, 2024</span>
+                                    <h2 class="title"><a href="events-details.html">Accessible Target Sizes Cheatsheet</a></h2>
+                                    <a href="https://maps.google.com/maps" class="location" target="_blank"><i class="flaticon-map"></i>Estes Park</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-4 col-md-6">
+                            <div class="event__item shine__animate-item">
+                                <div class="event__item-thumb">
+                                    <a href="events-details.html" class="shine__animate-link"><img src="assets/img/events/event_thumb07.jpg" alt="img"></a>
+                                </div>
+                                <div class="event__item-content">
+                                    <span class="date">25 June, 2024</span>
+                                    <h2 class="title"><a href="events-details.html">Color mechanics that he came up with during</a></h2>
+                                    <a href="https://maps.google.com/maps" class="location" target="_blank"><i class="flaticon-map"></i>Walsenburg</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-4 col-md-6">
+                            <div class="event__item shine__animate-item">
+                                <div class="event__item-thumb">
+                                    <a href="events-details.html" class="shine__animate-link"><img src="assets/img/events/event_thumb08.jpg" alt="img"></a>
+                                </div>
+                                <div class="event__item-content">
+                                    <span class="date">25 June, 2024</span>
+                                    <h2 class="title"><a href="events-details.html">How To Design Effective User Onboarding</a></h2>
+                                    <a href="https://maps.google.com/maps" class="location" target="_blank"><i class="flaticon-map"></i>New Work</a>
+                                </div>
+                            </div>
+                        </div> *@
+                    </div>
+                    <nav class="pagination__wrap mt-30">
+                        <ul class="list-wrap">
+                            <li class="active"><a href="#">1</a></li>
+                            <li><a href="/course">2</a></li>
+                            <li><a href="/course">3</a></li>
+                            <li><a href="/course">4</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </section>
+        <!-- event-area-end -->
+
+    </main>
+    <!-- main-area-end -->
+
+
+
+    <!-- footer-area -->
+    <!-- footer-area-end -->
+
+
+
+
+@*     <!-- JS here -->
+    <script src="assets/js/vendor/jquery-3.6.0.min.js"></script>
+    <script src="assets/js/bootstrap.min.js"></script>
+    <script src="assets/js/imagesloaded.pkgd.min.js"></script>
+    <script src="assets/js/jquery.magnific-popup.min.js"></script>
+    <script src="assets/js/jquery.odometer.min.js"></script>
+    <script src="assets/js/jquery.appear.js"></script>
+    <script src="assets/js/tween-max.min.js"></script>
+    <script src="assets/js/select2.min.js"></script>
+    <script src="assets/js/swiper-bundle.min.js"></script>
+    <script src="assets/js/jquery.marquee.min.js"></script>
+    <script src="assets/js/tg-cursor.min.js"></script>
+    <script src="assets/js/vivus.min.js"></script>
+    <script src="assets/js/ajax-form.js"></script>
+    <script src="assets/js/svg-inject.min.js"></script>
+    <script src="assets/js/jquery.circleType.js"></script>
+    <script src="assets/js/jquery.lettering.min.js"></script>
+     <script src="assets/js/wow.min.js"></script> 
+     <script src="assets/js/aos.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        SVGInject(document.querySelectorAll("img.injectable"));
+    </script> *@
+</body>

@@ -1,0 +1,163 @@
+﻿@page "/"
+@using CoursesProject.Core.Services
+@inject OrderServices OrderService
+@inject  StudentService StudentService
+@inject CourseService CourserService
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<PageTitle>Home</PageTitle>
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 font-size-18">Dashboard</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">JAG</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Dashboards</a>
+                    </li>
+                    <li class="breadcrumb-item active">Dashboard</li>
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="row">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-content">
+            <div class="card-body row justify-content-center">
+                <div class="col-2 align-self-center text-center">
+                    <i class="fas fa-book fa-2x"></i>
+                </div>
+                <div class="col-5 align-self-center">
+                    <h4 class="mb-2 font-size-20">@NumOfCourses</h4>
+                    <p class="mb-2 text-muted font-size-13 text-nowrap">Total Courses</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- end col -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-content">
+            <div class="card-body row justify-content-center">
+                <div class="col-2 align-self-center text-center">
+                    <i class="fas fa-users fa-2x"></i>
+                </div>
+                <div class="col-5 align-self-center">
+                    <h4 class="mb-2 font-size-20">@NumOfUsers</h4>
+                    <p class="mb-2 text-muted font-size-13 text-nowrap">Total Users</p>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <!-- end col -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-content">
+            <div class="card-body row justify-content-center">
+                <div class="col-2 align-self-center text-center">
+                    <i class="fas fa-shopping-cart fa-2x"></i>
+                </div>
+                <div class="col-5 align-self-center">
+                    <h4 class="mb-2 font-size-20">@NumOfOrders</h4>
+                    <p class="mb-2 text-muted font-size-13 text-nowrap">Total Orders</p>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <!-- end col -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-content">
+            <div class="card-body row justify-content-center">
+                <div class="col-2 align-self-center text-center">
+                    <i class="fas fa-dollar-sign fa-2x"></i>
+                </div>
+                <div class="col-5 align-self-center">
+                    <h4 class="mb-2 font-size-20">$@TotalSales</h4>
+                    <p class="mb-2 text-muted font-size-13 text-nowrap">Total Sales</p>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+<div class="row">
+    <div class="col-xl-12">
+        <div class="card">
+            <div class="card-body">
+                <h5>Overview</h5>
+                <div class="row">
+                    <div class="col-lg-12 border-right">
+                        <div class="card shadow-none mb-0 ">
+                            <div class="card-body">
+                                <MudChart ChartType="ChartType.Line" ChartSeries="@Series" XAxisLabels="@XAxisLabels" Width="100%" Height="350px" ChartOptions="@Options"/>
+
+                            </div>
+                        </div>
+                    </div>
+                    <!-- end col -->
+
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code
+{
+
+    private int NumOfUsers { get; set; }
+    private int NumOfCourses { get; set; }
+    public static int NumOfOrders { get; set; }
+    private decimal TotalSales { get; set; }
+
+
+    private int Index = -1; //default value cannot be 0 -> first selectedindex is 0.
+    public ChartOptions Options = new ChartOptions();
+
+
+    public static double[] array = new double[NumOfOrders];
+    public static string[] array2 = new string[NumOfOrders];
+
+
+    public List<ChartSeries> Series = new List<ChartSeries>()
+    {
+        // new ChartSeries() { Name = "Users", Data = new double[] { 90, 79, 72, 69, 62, 62, 55, 65, 70 } },
+        new ChartSeries() { Name = "Orders", Data =  array },
+    };
+    public string[] XAxisLabels = array2;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var users = await StudentService.GetAll();
+        var courses = await CourserService.GetAll();
+        var orders = await OrderService.GetAll();
+
+
+        NumOfCourses = courses.Length;
+        NumOfUsers = users.Count;
+        NumOfOrders = orders.Count;
+        TotalSales = orders.Where(x => x.IsPaid).Sum(x => x.Price);
+        array = await OrderService.GetAlls();
+        array2 = await OrderService.GetAlldates();
+    }
+
+}

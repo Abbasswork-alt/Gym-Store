@@ -1,0 +1,162 @@
+﻿@page "/ManageEvent/{EventId:int}"
+@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@using DevExpress.Xpo
+@inject UnitOfWork UnitOfWork
+@inject InstructorService InstructorService
+@inject EventServices Eventservice
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 font-size-18">Manage Event</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Admin</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Events</a>
+                    </li>
+                    <li class="breadcrumb-item active">Manage Event '@(Event?.Title)'</li>
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+@if (Event is not null)
+{
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <h4 class="card-title">Edit Event '@Event?.Title' </h4>
+                    <p class="card-title-desc">Edit Event Details Below.</p>
+                    <EditForm Model="@Event" OnValidSubmit="OnValidSubmit">
+                        <DataAnnotationsValidator />
+                        <MudGrid>
+                            <MudItem xs="12" sm="12">
+                                <MudCard>
+                                    <MudCardContent>
+                                        <MudTextField Label="Title" HelperText="Event Title"
+                                                      @bind-Value="Event.Title" For="@(() => Event.Title)" />
+                                        <MudTextField Label="Event location" Class="mt-3"
+                                                      @bind-Value="Event.location" For="@(() => Event.location)" />
+                                        <MudTextField Label="Event Date" Class="mt-3"
+                                                      @bind-Value="Event.date" For="@(() => Event.date)" />
+                                        <MudTextField Label="Description" Class="mt-3"
+                                                      @bind-Value="Event.Description" For="@(() => Event.Description)" />
+                                        <MudTextField Label="Duration" Class="mt-3"
+                                                      @bind-Value="Event.duration" For="@(() => Event.duration)" />
+                                        <MudTextField Label="Event Price" Class="mt-3"
+                                                      @bind-Value="Event.Price" For="@(() => Event.Price)" />
+                                       
+                                        <br/><br/>
+                                        <span>Event Image</span><br/>
+                                        <MudImage Src="@($"data:image/png;base64,{Event.ImageBase64}")" Style="max-width:500px"></MudImage>
+
+                                        <MudFileUpload T="IBrowserFile"  FilesChanged="UploadImage">
+                                            <ButtonTemplate Context="uploadContext">
+                                                <MudButton HtmlTag="label"
+                                                           Variant="Variant.Filled"
+                                                           Color="Color.Primary"
+                                                           StartIcon="@Icons.Material.Filled.CloudUpload"
+                                                           for="@uploadContext.Id">
+                                                    Upload Image
+                                                </MudButton>
+                                            </ButtonTemplate>
+                                        </MudFileUpload>
+                                        <span>@UploadImageMessage</span>
+                                        
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto">Update</MudButton>
+                                    </MudCardActions>
+
+                                    <MudPaper Class="pa-4 mud-height-full">
+                                        @* <MudText Typo="Typo.subtitle2">Validation Summary</MudText> *@
+                                        @if (success)
+                                        {
+                                            <MudText Color="Color.Success">Success</MudText>
+                                        }
+                                        else
+                                        {
+                                            <MudText Color="@Color.Error">
+                                                <ValidationSummary />
+                                            </MudText>
+                                        }
+                                    </MudPaper>
+                                </MudCard>
+                            </MudItem>
+                            <MudItem xs="12" sm="5">
+
+                            </MudItem>
+
+                        </MudGrid>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+        <!-- end col -->
+    </div>
+}
+
+@code {
+    [Parameter] public int EventId { get; set; }
+    bool success;
+    string[] errors = { };
+    MudForm form;
+    public EventUser Event { get; set; }
+    public string UploadImageMessage { get; set; } = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (EventId == -1)
+        {
+            Event = new EventUser(UnitOfWork);
+
+        }
+        else
+        {
+            Event = await Eventservice.Get(UnitOfWork, EventId);
+            
+
+        }
+        //await InstructorService.AddSampleInstructors();
+        // Instructor = await InstructorService.Get(UnitOfWork, InstructorId);
+
+    }
+
+    private void OnValidSubmit(EditContext context)
+    {
+        success = true;
+
+        Event.Save();
+        UnitOfWork.CommitChanges();
+        StateHasChanged();
+    }
+    
+    private async Task UploadImage(IBrowserFile file)
+    {
+        UploadImageMessage = "Uploading...";
+        StateHasChanged();
+
+        var ms = new MemoryStream();
+        await file.OpenReadStream(209715200).CopyToAsync(ms);
+        var b64 = Convert.ToBase64String(ms.ToArray());
+        Event!.ImageBase64 = b64;
+
+
+        UploadImageMessage = "Uploaded";
+        StateHasChanged();
+    }
+
+
+}

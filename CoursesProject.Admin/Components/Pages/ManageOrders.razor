@@ -1,0 +1,136 @@
+﻿@page "/ManageOrders"
+@using CoursesProject.Core.Data
+@using CoursesProject.Core.Services
+@inject CourseService CourseService
+@inject NavigationManager NavigationManager
+@inject InstructorService InstructorService
+@inject StudentService StudentService
+@inject OrderServices OrderService
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 font-size-18">Manage Orders</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Admin</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="javascript: void(0);">Orders</a>
+                    </li>
+                    <li class="breadcrumb-item active">Manage Orders</li>
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+
+                <h4 class="card-title">Users</h4>
+                <p class="card-title-desc">Below is a list of all users in the system.</p>
+
+                <MudDataGrid T="Orders" MultiSelection="false" Items="@orders" SortMode="SortMode.Multiple" Filterable="true"
+                           >
+                    <ToolBarContent>
+                        <MudText Typo="Typo.h6">Orders</MudText>
+                        <MudSpacer />
+                        <MudTextField @bind-Value="_searchString" Placeholder="Search" Adornment="Adornment.Start" Immediate="true"
+                                      AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0">
+                        </MudTextField>
+                    </ToolBarContent>
+                    <Columns>
+
+                        <PropertyColumn Property="@(x => x.Oid)" Title="Id" Filterable="false" />
+                        <PropertyColumn Property="@(x => x.DateAdded)" />
+                        <PropertyColumn Property="x => x.Price" />
+                        <PropertyColumn Property="x => x.IsPaid" />
+                        <PropertyColumn Property="x => x.PaidDate" />
+                        <TemplateColumn CellClass=" justify-end" Sortable="false" Filterable="false">
+                            <CellTemplate>
+                                <MudStack Row>
+                                    
+                                    <MudButton Size="@Size.Small" Variant="@Variant.Filled" Color="@Color.Primary"
+                                               @onclick="@(x=>DeleteUser(context.Item))">Delete</MudButton>
+                                </MudStack>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                    <PagerContent>
+                        <MudDataGridPager T="Orders" />
+                    </PagerContent>
+                </MudDataGrid>
+
+            </div>
+        </div>
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+@code {
+
+    public List<Orders> orders { get; set; } = new();
+    // public Instructors[] Instructors { get; set; } = Array.Empty<Instructors>();
+    private string _searchString;
+
+    protected override async Task OnInitializedAsync()
+    {
+        //await CourseService.AddSampleCourse();
+        orders = await OrderService.GetAll();
+
+
+        // Instructors = await InstructorService.GetAll();
+    }
+
+    private Func<Orders, bool> _quickFilter => x =>
+    {
+        var user =StudentService.Get(x.UserId).Result;
+        var course = CourseService.Get(x.CourseId).Result;
+        if (user.FirstName.Contains(_searchString, StringComparison.OrdinalIgnoreCase) || user.LastName.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (course.Title.Contains(_searchString, StringComparison.OrdinalIgnoreCase) || course.Description.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        // if (string.IsNullOrWhiteSpace(_searchString))
+        //     return true;
+
+        // if (x..Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+        //     return true;
+
+        // if (x.LastName.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+        //     return true;
+
+        // if ($"{x.EmailAddress} {x.CreditCardCredentials}".Contains(_searchString))
+        //     return true;
+
+        return false;
+    };
+
+    private void ManageUser(Orders order)
+    {
+        NavigationManager.NavigateTo($"/ManageUser/{order.Oid}");
+    }
+
+    private async Task DeleteUser(Orders order)
+    {
+        await OrderService.DeleteOrder(order.Oid);
+        orders = new();
+        await InvokeAsync(StateHasChanged);
+
+        await OnInitializedAsync();
+        StateHasChanged();
+    }
+
+
+}

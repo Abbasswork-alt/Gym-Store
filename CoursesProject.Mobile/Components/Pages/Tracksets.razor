@@ -1,0 +1,111 @@
+﻿@page "/workoutlog"
+
+@using DevExpress.Xpo
+@using CoursesProject.Core.Services
+@using CoursesProject.Core.Data
+@using System.Collections.Generic
+@using CoursesProject.Mobile.Components.Components
+@inject TrackWorkOuts Tracksetss
+@inject StudentService StudentService
+@inject UserServices UserService
+@inject NavigationManager NavigationManager
+
+
+<div class="form-container">
+    <EditForm Model="@ModelInstance" OnValidSubmit="@HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="form-group">
+            <label>Muscle Group:</label>
+            <InputText @bind-Value="ModelInstance.muscleGroup" class="form-control" />
+        </div>
+        <div class="form-group">
+            <label>Sets:</label>
+            <InputNumber @bind-Value="ModelInstance.sets" class="form-control" />
+        </div>
+        <div class="form-group">
+            <label>Reps:</label>
+            <InputNumber @bind-Value="ModelInstance.reps" class="form-control" />
+        </div>
+        <div class="form-group">
+            <label>Weights:</label>
+            <InputNumber @bind-Value="ModelInstance.weights" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn-submit">Save Workout</button>
+    </EditForm>
+</div>
+
+<div class="table-container">
+    <h3>Workout Logs</h3>
+
+    @if (logs.Count == 0)
+    {
+        <p>No logs found.</p>
+    }
+@*     else if (logs.Count == 0)
+    {
+        <p>No logs found.</p>
+    } *@
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Muscle Group</th>
+                    <th>Sets</th>
+                    <th>Reps</th>
+                    <th>Weights</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in logs)
+                {
+                    <tr>
+                        <td>@log.Date.ToString("yyyy-MM-dd")</td>
+                        <td>@log.MuscleGroup</td>
+                        <td>@log.Sets</td>
+                        <td>@log.Reps</td>
+                        <td>@log.Weights</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+@code {
+    public class Model {
+        public string muscleGroup { get; set; }
+        public int sets { get; set; }
+        public int reps { get; set; }
+        public double weights { get; set; }
+    }
+
+    private Model ModelInstance { get; set; } = new();
+    private List<TrackWorkOut> logs = new List<TrackWorkOut>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!UserService.IsLoggedIn())
+        {
+            NavigationManager.NavigateTo("/login", true);
+            return;
+        }
+
+        var user = UserService.LoggedInUser!;
+        logs = (await Tracksetss.GetWorkOuts(user.Oid)).ToList();
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        // var user = await UserService.GetLoggedInUserAsync();
+        var user = UserService.LoggedInUser!;
+        await Tracksetss.Add(ModelInstance.muscleGroup, ModelInstance.sets, ModelInstance.reps, user.Oid,ModelInstance.weights);
+         await OnInitializedAsync();
+    }
+   
+
+
+}

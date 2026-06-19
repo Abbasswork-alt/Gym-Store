@@ -1,0 +1,50 @@
+* Admin Side
+	* Sales Dashboard(firas)
+	* users Dashboard
+	* instructors Dashboard  
+	* Notification on new Enroll
+	* Manage Events (done)
+	* Manage FAQ (maybe) (done) 
+	* login(firas)
+	
+
+* Client Side
+	* FAQ page with databasen (done)
+	* to be able to send emails to any address(firas) 
+	* guest (maybe)(abbass)
+	* payment(Maybe)(jaafar)
+	* display courses of instuctor correctly 
+	* not being able to access the web page without conformation code after loging in 
+
+* Mobile Side
+	* Login(firas)
+	* Ability to run from actual Android phone
+	* video details(firas)
+	* css
+	
+	
+Done (firas):
+    * Admin Login
+    * Payment and Orders
+    * Charts
+    * My Courses
+    * Mobile login
+    * Mobile Video
+
+*Still
+	*Mobile Desgin
+	
+	*to be able to send emails to any address(firas) done
+
+	* display courses of instuctor correctly done
+	*home courses dont display-done
+
+	*forget password 
+	*upload image 
+	*move to new repo (Github)
+	*logout mobile 
+	*logout admin
+	*admin redirction when launching the admin side
+	
+	DEMO STRATEGY (Database and mobile)
+	
